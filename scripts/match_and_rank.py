@@ -26,7 +26,6 @@ def contains_keyword(keyword, text):
     kw = re.escape(keyword.lower().strip())
     if not kw:
         return False
-    # Boundary-aware match that works cleanly with terms like c++, ci/cd, node.js, aws
     pattern = r"(?<![a-z0-9_+.-])" + kw + r"(?![a-z0-9_+.-])"
     return re.search(pattern, text, flags=re.IGNORECASE) is not None
 
@@ -38,9 +37,10 @@ def job_fingerprint(job):
 
 def score_job(job, cfg):
     title = clean_text(job.get("title"))
+    company = clean_text(job.get("company"))
     location = clean_text(job.get("location"))
     body = clean_text(job.get("summary"))
-    combined = f"{title} {location} {body}"
+    combined = f"{title} {company} {location} {body}"
 
     for excl in cfg.get("exclude_title_keywords", []):
         if contains_keyword(excl, title):
@@ -49,30 +49,37 @@ def score_job(job, cfg):
     score = 0
     matched_terms = []
 
-    # 1. Role & management alignment (up to 35 pts)
+    # 1. Priority company boost (up to 25 pts)
+    for comp in cfg.get("priority_companies", []):
+        if contains_keyword(comp, company) or contains_keyword(comp, title):
+            score += 25
+            matched_terms.append(f"Target Co: {comp.title()}")
+            break
+
+    # 2. Role & management/lead alignment (up to 35 pts)
     for role in cfg.get("target_roles", []):
         if contains_keyword(role, title):
             score += 35
             matched_terms.append(f"Role: {role}")
             break
     else:
-        if any(contains_keyword(k, title) for k in ["manager", "lead", "director", "head", "vp"]):
-            score += 15
+        if any(contains_keyword(k, title) for k in ["manager", "mgr", "lead", "director", "head", "principal", "vp"]):
+            score += 20
             matched_terms.append("Leadership title")
 
-    # 2. Core cloud / DevOps / platform stack check (up to 25 pts)
+    # 3. Core cloud / DevOps / platform stack check (up to 20 pts)
     must_hits = [k for k in cfg.get("must_have_any", []) if contains_keyword(k, combined)]
     if must_hits:
-        score += min(25, len(must_hits) * 8)
+        score += min(20, len(must_hits) * 7)
         matched_terms.extend(must_hits[:4])
 
-    # 3. Bonus keywords including AI, DevEx, FinOps (up to 25 pts)
+    # 4. Bonus keywords including AI, DevEx, FinOps (up to 15 pts)
     bonus_hits = [k for k in cfg.get("bonus_keywords", []) if contains_keyword(k, combined)]
     if bonus_hits:
-        score += min(25, len(bonus_hits) * 5)
-        matched_terms.extend([f"+{k}" for k in bonus_hits[:5]])
+        score += min(15, len(bonus_hits) * 5)
+        matched_terms.extend([f"+{k}" for k in bonus_hits[:4]])
 
-    # 4. Preferred location / remote (up to 15 pts)
+    # 5. Preferred location / remote (up to 15 pts)
     for loc in cfg.get("preferred_locations", []):
         if contains_keyword(loc, location) or contains_keyword(loc, title):
             score += 15
@@ -115,7 +122,7 @@ def main():
             })
 
     ranked.sort(key=lambda x: x["score"], reverse=True)
-    ranked = ranked[: cfg.get("max_jobs_published", 100)]
+    ranked = ranked[: cfg.get("max_jobs_published", 150)]
 
     os.makedirs(os.path.dirname(OUTPUT_JSON_PATH), exist_ok=True)
     payload = {

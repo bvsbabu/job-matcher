@@ -12,6 +12,7 @@
     .container { max-width: 960px; margin: 24px auto; padding: 0 16px; }
     .controls { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
     input, select { padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; background: #fff; }
+    input { flex: 1; min-width: 240px; }
     .job-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px 20px; margin-bottom: 12px; }
     .job-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
     .job-title { font-size: 17px; font-weight: 600; color: #0f172a; text-decoration: none; }
@@ -20,6 +21,7 @@
     .meta { color: #475569; font-size: 13px; margin: 6px 0 10px; }
     .tags { display: flex; flex-wrap: wrap; gap: 6px; }
     .tag { background: #f1f5f9; color: #334155; padding: 3px 8px; border-radius: 4px; font-size: 12px; }
+    .tag.target { background: #fef3c7; color: #92400e; font-weight: 600; }
   </style>
 </head>
 <body>
@@ -29,8 +31,16 @@
   </header>
   <div class="container">
     <div class="controls">
-      <input id="search" type="text" placeholder="Filter by title, company, stack, or AI..." />
+      <input id="search" type="text" placeholder="Filter by Toyota, Freddie Mac, Citi, Remote, AWS, AI..." />
+      <select id="companyFilter">
+        <option value="">All Companies</option>
+        <option value="toyota">Toyota / Toyota Connected</option>
+        <option value="freddie mac">Freddie Mac</option>
+        <option value="citi">Citi / Citibank</option>
+        <option value="remote">Remote Only</option>
+      </select>
       <select id="minScore">
+        <option value="25">Score 25+</option>
         <option value="40">Score 40+</option>
         <option value="55">Score 55+</option>
         <option value="70">Score 70+</option>
@@ -45,16 +55,19 @@
       const data = await res.json();
       allJobs = data.jobs || [];
       document.getElementById("status").textContent =
-        `Last updated: ${new Date(data.updated_at).toLocaleString()} • ${data.total_matches} matched roles`;
+        `Last updated: ${new Date(data.updated_at).toLocaleString()} • ${data.total_matches} matched roles (from ${data.total_raw_fetched || 0} fetched)`;
       render();
     }
     function render() {
       const q = document.getElementById("search").value.toLowerCase();
+      const comp = document.getElementById("companyFilter").value.toLowerCase();
       const minScore = Number(document.getElementById("minScore").value);
-      const filtered = allJobs.filter(j =>
-        j.score >= minScore &&
-        (!q || JSON.stringify(j).toLowerCase().includes(q))
-      );
+      const filtered = allJobs.filter(j => {
+        const blob = JSON.stringify(j).toLowerCase();
+        return j.score >= minScore &&
+          (!comp || blob.includes(comp)) &&
+          (!q || blob.includes(q));
+      });
       document.getElementById("jobs").innerHTML = filtered.map(j => `
         <div class="job-card">
           <div class="job-top">
@@ -62,11 +75,14 @@
             <span class="score">Match: ${j.score}</span>
           </div>
           <div class="meta"><strong>${j.company}</strong> • ${j.location || "N/A"} • Source: ${j.source}</div>
-          <div class="tags">${(j.matched_keywords || []).map(k => `<span class="tag">${k}</span>`).join("")}</div>
+          <div class="tags">${(j.matched_keywords || []).map(k =>
+            `<span class="tag ${k.startsWith('Target Co:') ? 'target' : ''}">${k}</span>`
+          ).join("")}</div>
         </div>
       `).join("") || "<p>No matching roles found for the current filter.</p>";
     }
     document.getElementById("search").addEventListener("input", render);
+    document.getElementById("companyFilter").addEventListener("change", render);
     document.getElementById("minScore").addEventListener("change", render);
     loadJobs();
   </script>

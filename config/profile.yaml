@@ -4,8 +4,27 @@ target_roles:
   - "devops manager"
   - "cloud engineering manager"
   - "engineering manager"
+  - "platform lead"
+  - "senior manager"
+  - "sr. manager"
+  - "sr manager"
   - "site reliability manager"
+  - "devsecops"
+  - "platform engineering lead"
+  - "software platform engineer"
+  - "cloud platform"
   - "head of platform"
+
+priority_companies:
+  - "toyota"
+  - "toyota connected"
+  - "toyota north america"
+  - "toyota financial"
+  - "freddie mac"
+  - "citi"
+  - "citibank"
+  - "citigroup"
+  - "aws"
 
 exclude_title_keywords:
   - "intern"
@@ -13,6 +32,8 @@ exclude_title_keywords:
   - "entry level"
   - "recruiter"
   - "sales"
+  - "universal banker"
+  - "general counsel"
 
 must_have_any:
   - "aws"
@@ -21,20 +42,22 @@ must_have_any:
   - "gitlab"
   - "kubernetes"
   - "k8s"
+  - "openshift"
   - "docker"
   - "cloud"
   - "devops"
   - "platform"
+  - "devsecops"
   - "sre"
   - "infrastructure"
-  - "Docker"
-  - "Vulnerability"
+  - "software"
 
 bonus_keywords:
   - "ai"
   - "copilot"
   - "llm"
   - "genai"
+  - "generative ai"
   - "developer experience"
   - "devex"
   - "idp"
@@ -45,6 +68,7 @@ bonus_keywords:
   - "python"
   - "node.js"
   - "microservices"
+  - "api"
 
 preferred_locations:
   - "remote"
@@ -54,10 +78,58 @@ preferred_locations:
   - "united states"
   - "frisco"
   - "plano"
+  - "irving"
   - "dallas"
   - "dfw"
   - "fort worth"
+  - "addison"
+  - "richardson"
   - "texas"
+
+# Direct ATS & Career Portal Sources
+greenhouse_boards:
+  - name: "Toyota Connected North America"
+    token: "toyotaconnected"
+  - name: "Airbnb"
+    token: "airbnb"
+  - name: "Databricks"
+    token: "databricks"
+  - name: "Cloudflare"
+    token: "cloudflare"
+  - name: "Stripe"
+    token: "stripe"
+
+lever_boards:
+  - name: "Netflix"
+    token: "netflix"
+
+ashby_boards:
+  - name: "Ashby"
+    token: "ashby"
+
+career_portals:
+  - name: "Freddie Mac Careers"
+    type: "phenom_sitemap_or_search"
+    search_urls:
+      - "https://careers.freddiemac.com/us/en/c/technology-jobs"
+      - "https://careers.freddiemac.com/us/en/search-results?keywords=Platform"
+      - "https://careers.freddiemac.com/us/en/search-results?keywords=DevOps"
+      - "https://careers.freddiemac.com/us/en/search-results?keywords=Cloud"
+    base_url: "https://careers.freddiemac.com"
+  - name: "Toyota Careers"
+    type: "phenom_sitemap_or_search"
+    search_urls:
+      - "https://careers.toyota.com/us/en/search-results?keywords=DevOps"
+      - "https://careers.toyota.com/us/en/search-results?keywords=Platform"
+      - "https://careers.toyota.com/us/en/search-results?keywords=Software%20Engineering"
+    base_url: "https://careers.toyota.com"
+  - name: "Citi Careers"
+    type: "generic_links"
+    search_urls:
+      - "https://jobs.citi.com/search-jobs/DevOps/287/1"
+      - "https://jobs.citi.com/search-jobs/Platform%20Engineering/287/1"
+      - "https://jobs.citi.com/search-jobs/Cloud%20Engineering/287/1"
+    base_url: "https://jobs.citi.com"
 
 rss_feeds:
   - name: "We Work Remotely - DevOps & Sysadmin"
@@ -72,4 +144,4 @@ json_apis:
     url: "https://www.arbeitnow.com/api/job-board-api"
 
 min_score: 25
-max_jobs_published: 100
+max_jobs_published: 150
