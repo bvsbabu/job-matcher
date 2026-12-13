@@ -1,0 +1,66 @@
+target_roles:
+  - "platform engineering manager"
+  - "devops manager"
+  - "cloud engineering manager"
+  - "engineering manager, platform"
+  - "engineering manager, devops"
+  - "site reliability manager"
+  - "head of platform"
+
+exclude_title_keywords:
+  - "intern"
+  - "junior"
+  - "entry level"
+  - "recruiter"
+  - "sales"
+
+must_have_any:
+  - "aws"
+  - "terraform"
+  - "ci/cd"
+  - "gitlab"
+  - "kubernetes"
+  - "docker"
+  - "cloud"
+  - "devops"
+  - "platform"
+
+bonus_keywords:
+  - "ai"
+  - "copilot"
+  - "llm"
+  - "genai"
+  - "developer experience"
+  - "devex"
+  - "idp"
+  - "internal developer platform"
+  - "finops"
+  - "ecs"
+  - "ecr"
+  - "python"
+  - "node.js"
+  - "microservices"
+
+preferred_locations:
+  - "remote"
+  - "frisco"
+  - "plano"
+  - "dallas"
+  - "dfw"
+  - "fort worth"
+  - "texas"
+
+rss_feeds:
+  - name: "We Work Remotely - DevOps & Sysadmin"
+    url: "https://weworkremotely.com/categories/remote-devops-sysadmin-jobs.rss"
+  - name: "We Work Remotely - Programming"
+    url: "https://weworkremotely.com/categories/remote-programming-jobs.rss"
+
+json_apis:
+  - name: "Remotive"
+    url: "https://remotive.com/api/remote-jobs"
+  - name: "Arbeitnow"
+    url: "https://www.arbeitnow.com/api/job-board-api"
+
+min_score: 40
+max_jobs_published: 100
