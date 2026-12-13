@@ -20,7 +20,7 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
+          python-version: "3.13"
 
       - name: Install dependencies
         run: |
@@ -35,8 +35,8 @@ jobs:
 
       - name: Commit and push updated jobs feed
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config user.name "bvsbabu"
+          git config user.email "bvsbabu@gmail.com"
           git add docs/data/jobs.json
           if ! git diff --staged --quiet; then
             git commit -m "chore: update matched jobs feed"
