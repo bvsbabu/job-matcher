@@ -27,6 +27,8 @@ must_have_any:
   - "platform"
   - "sre"
   - "infrastructure"
+  - "Docker"
+  - "Vulnerability"
 
 bonus_keywords:
   - "ai"
