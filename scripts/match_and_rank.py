@@ -1,4 +1,5 @@
 import hashlib
+import html
 import json
 import os
 import re
@@ -15,8 +16,19 @@ def load_config():
         return yaml.safe_load(f)
 
 
-def clean_html(text):
-    return re.sub(r"<[^>]+>", " ", text or " ").lower()
+def clean_text(text):
+    unescaped = html.unescape(text or "")
+    no_tags = re.sub(r"<[^>]+>", " ", unescaped)
+    return re.sub(r"\s+", " ", no_tags).strip().lower()
+
+
+def contains_keyword(keyword, text):
+    kw = re.escape(keyword.lower().strip())
+    if not kw:
+        return False
+    # Boundary-aware match that works cleanly with terms like c++, ci/cd, node.js, aws
+    pattern = r"(?<![a-z0-9_+.-])" + kw + r"(?![a-z0-9_+.-])"
+    return re.search(pattern, text, flags=re.IGNORECASE) is not None
 
 
 def job_fingerprint(job):
@@ -25,13 +37,13 @@ def job_fingerprint(job):
 
 
 def score_job(job, cfg):
-    title = (job.get("title") or "").lower()
-    location = (job.get("location") or "").lower()
-    body = clean_html(job.get("summary"))
+    title = clean_text(job.get("title"))
+    location = clean_text(job.get("location"))
+    body = clean_text(job.get("summary"))
     combined = f"{title} {location} {body}"
 
     for excl in cfg.get("exclude_title_keywords", []):
-        if excl.lower() in title:
+        if contains_keyword(excl, title):
             return 0, []
 
     score = 0
@@ -39,30 +51,30 @@ def score_job(job, cfg):
 
     # 1. Role & management alignment (up to 35 pts)
     for role in cfg.get("target_roles", []):
-        if role.lower() in title:
+        if contains_keyword(role, title):
             score += 35
             matched_terms.append(f"Role: {role}")
             break
     else:
-        if any(k in title for k in ["manager", "lead", "director", "head"]):
+        if any(contains_keyword(k, title) for k in ["manager", "lead", "director", "head", "vp"]):
             score += 15
             matched_terms.append("Leadership title")
 
-    # 2. Must-have stack check (up to 25 pts)
-    must_hits = [k for k in cfg.get("must_have_any", []) if re.search(r"" + re.escape(k.lower()) + r"", combined)]
+    # 2. Core cloud / DevOps / platform stack check (up to 25 pts)
+    must_hits = [k for k in cfg.get("must_have_any", []) if contains_keyword(k, combined)]
     if must_hits:
         score += min(25, len(must_hits) * 8)
         matched_terms.extend(must_hits[:4])
 
     # 3. Bonus keywords including AI, DevEx, FinOps (up to 25 pts)
-    bonus_hits = [k for k in cfg.get("bonus_keywords", []) if re.search(r"" + re.escape(k.lower()) + r"", combined)]
+    bonus_hits = [k for k in cfg.get("bonus_keywords", []) if contains_keyword(k, combined)]
     if bonus_hits:
         score += min(25, len(bonus_hits) * 5)
         matched_terms.extend([f"+{k}" for k in bonus_hits[:5]])
 
     # 4. Preferred location / remote (up to 15 pts)
     for loc in cfg.get("preferred_locations", []):
-        if loc.lower() in location or loc.lower() in combined:
+        if contains_keyword(loc, location) or contains_keyword(loc, title):
             score += 15
             matched_terms.append(f"Loc: {loc}")
             break
@@ -72,7 +84,7 @@ def score_job(job, cfg):
 
 def main():
     if not os.path.exists(RAW_INPUT_PATH):
-        print("No raw_jobs.json found; skipping.")
+        print("[WARN] No raw_jobs.json found; skipping.")
         return
 
     cfg = load_config()
@@ -89,7 +101,7 @@ def main():
         seen.add(fp)
 
         score, reasons = score_job(job, cfg)
-        if score >= cfg.get("min_score", 40):
+        if score >= cfg.get("min_score", 25):
             ranked.append({
                 "id": fp,
                 "title": job.get("title"),
@@ -108,6 +120,7 @@ def main():
     os.makedirs(os.path.dirname(OUTPUT_JSON_PATH), exist_ok=True)
     payload = {
         "updated_at": datetime.now(timezone.utc).isoformat(),
+        "total_raw_fetched": len(raw_jobs),
         "total_matches": len(ranked),
         "jobs": ranked,
     }
@@ -115,7 +128,7 @@ def main():
     with open(OUTPUT_JSON_PATH, "w", encoding="utf-8") as f:
         json.dump(payload, f, indent=2)
 
-    print(f"Published {len(ranked)} matched jobs -> {OUTPUT_JSON_PATH}")
+    print(f"[INFO] Evaluated {len(raw_jobs)} raw jobs -> published {len(ranked)} matches to {OUTPUT_JSON_PATH}")
 
 
 if __name__ == "__main__":

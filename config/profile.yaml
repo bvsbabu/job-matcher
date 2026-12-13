@@ -1,9 +1,9 @@
 target_roles:
   - "platform engineering manager"
+  - "platform manager"
   - "devops manager"
   - "cloud engineering manager"
-  - "engineering manager, platform"
-  - "engineering manager, devops"
+  - "engineering manager"
   - "site reliability manager"
   - "head of platform"
 
@@ -20,10 +20,13 @@ must_have_any:
   - "ci/cd"
   - "gitlab"
   - "kubernetes"
+  - "k8s"
   - "docker"
   - "cloud"
   - "devops"
   - "platform"
+  - "sre"
+  - "infrastructure"
 
 bonus_keywords:
   - "ai"
@@ -43,6 +46,10 @@ bonus_keywords:
 
 preferred_locations:
   - "remote"
+  - "worldwide"
+  - "us"
+  - "usa"
+  - "united states"
   - "frisco"
   - "plano"
   - "dallas"
@@ -62,5 +69,5 @@ json_apis:
   - name: "Arbeitnow"
     url: "https://www.arbeitnow.com/api/job-board-api"
 
-min_score: 40
+min_score: 25
 max_jobs_published: 100
