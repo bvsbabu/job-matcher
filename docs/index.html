@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -26,19 +26,13 @@
 </head>
 <body>
   <header>
-    <h1>Platform Engineering &amp; DevOps Manager — Job Matches</h1>
+    <a style="color:white;display:inline-block;margin-bottom:12px" href="https://bvsbabu.github.io/landing/#work">← Back to portfolio</a><h1>Platform Engineering &amp; DevOps Manager — Job Matches</h1>
     <p id="status">Loading latest matches...</p>
   </header>
   <div class="container">
     <div class="controls">
-      <input id="search" type="text" placeholder="Filter by Toyota, Freddie Mac, Citi, Remote, AWS, AI..." />
-      <select id="companyFilter">
-        <option value="">All Companies</option>
-        <option value="toyota">Toyota / Toyota Connected</option>
-        <option value="freddie mac">Freddie Mac</option>
-        <option value="citi">Citi / Citibank</option>
-        <option value="remote">Remote Only</option>
-      </select>
+      <input id="search" type="text" placeholder="Search roles, employers or skills" />
+      <select aria-label="Location" id="companyFilter"><option value="">All locations</option><option>Dallas area</option><option>US remote</option></select>
       <select id="minScore">
         <option value="25">Score 25+</option>
         <option value="40">Score 40+</option>
@@ -51,7 +45,7 @@
   <script>
     let allJobs = [];
     async function loadJobs() {
-      const res = await fetch("./data/jobs.json?t=" + Date.now());
+      const res = await fetch("https://raw.githubusercontent.com/bvsbabu/job-matcher/main/docs/data/jobs.json", {cache:"no-store"});
       const data = await res.json();
       allJobs = data.jobs || [];
       document.getElementById("status").textContent =
@@ -65,26 +59,35 @@
       const filtered = allJobs.filter(j => {
         const blob = JSON.stringify(j).toLowerCase();
         return j.score >= minScore &&
-          (!comp || blob.includes(comp)) &&
+          (!comp || j.region.toLowerCase() === comp) &&
           (!q || blob.includes(q));
       });
-      document.getElementById("jobs").innerHTML = filtered.map(j => `
-        <div class="job-card">
-          <div class="job-top">
-            <a class="job-title" href="${j.url}" target="_blank" rel="noopener">${j.title}</a>
-            <span class="score">Match: ${j.score}</span>
-          </div>
-          <div class="meta"><strong>${j.company}</strong> • ${j.location || "N/A"} • Source: ${j.source}</div>
-          <div class="tags">${(j.matched_keywords || []).map(k =>
-            `<span class="tag ${k.startsWith('Target Co:') ? 'target' : ''}">${k}</span>`
-          ).join("")}</div>
-        </div>
-      `).join("") || "<p>No matching roles found for the current filter.</p>";
+      const results = document.getElementById("jobs");
+      results.replaceChildren();
+      if (!filtered.length) results.textContent = "No roles match these filters.";
+      for (const job of filtered) {
+        const add = (parent, tag, cls, text = "") => {
+          const node = document.createElement(tag);
+          node.className = cls;
+          node.textContent = text;
+          parent.append(node);
+          return node;
+        };
+        const card = add(results, "article", "job-card");
+        const top = add(card, "div", "job-top");
+        const link = add(top, "a", "job-title", job.title);
+        if (job.url.startsWith("https://")) link.href = job.url;
+        add(top, "span", "score", "Match " + job.score);
+        const usd = n => "$" + n.toLocaleString("en-US");
+        add(card, "div", "meta", [job.company, job.location, usd(job.low) + " – " + usd(job.high), job.source].join(" · "));
+        const tags = add(card, "div", "tags");
+        for (const skill of job.matched_keywords) add(tags, "span", "tag", skill);
+      }
     }
     document.getElementById("search").addEventListener("input", render);
     document.getElementById("companyFilter").addEventListener("change", render);
     document.getElementById("minScore").addEventListener("change", render);
-    loadJobs();
+    loadJobs().catch(() => document.getElementById("status").textContent = "Unable to load matches. Please reload to retry.");
   </script>
 </body>
 </html>
