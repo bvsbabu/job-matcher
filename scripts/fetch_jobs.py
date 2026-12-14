@@ -1,4 +1,5 @@
 import json
+from concurrent.futures import ThreadPoolExecutor
 import os
 import re
 from datetime import datetime, timezone
@@ -86,7 +87,7 @@ def fetch_ashby_boards(boards):
     for board in boards:
         token = board["token"]
         name = board["name"]
-        url = f"https://api.ashbyhq.com/posting-api/job-board/{token}"
+        url = f"https://api.ashbyhq.com/posting-api/job-board/{token}?includeCompensation=true"
         try:
             resp = requests.get(url, headers=HEADERS, timeout=20)
             resp.raise_for_status()
@@ -97,7 +98,8 @@ def fetch_ashby_boards(boards):
                     "source": f"Ashby ({name})",
                     "title": (item.get("title") or "").strip(),
                     "company": name,
-                    "location": str(loc).strip(),
+                    "location": str(loc).strip() + (" Remote" if item.get("isRemote") else ""),
+                    "pay": (item.get("compensation") or {}).get("compensationTierSummary",""),
                     "url": (item.get("jobUrl") or "").strip(),
                     "summary": (item.get("descriptionHtml") or "").strip(),
                     "published_at": item.get("publishedAt") or datetime.now(timezone.utc).isoformat(),
@@ -250,13 +252,16 @@ def main():
     os.makedirs(os.path.dirname(RAW_OUTPUT_PATH), exist_ok=True)
     cfg = load_config()
     all_jobs = []
-    all_jobs.extend(fetch_greenhouse_boards(cfg.get("greenhouse_boards", [])))
-    all_jobs.extend(fetch_lever_boards(cfg.get("lever_boards", [])))
-    all_jobs.extend(fetch_ashby_boards(cfg.get("ashby_boards", [])))
-    all_jobs.extend(fetch_career_portals(cfg.get("career_portals", [])))
-    all_jobs.extend(fetch_rss_jobs(cfg.get("rss_feeds", [])))
-    all_jobs.extend(fetch_api_jobs(cfg.get("json_apis", [])))
-
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        tasks = [pool.submit(fn, [board]) for fn, key in [
+            (fetch_greenhouse_boards, "greenhouse_boards"), (fetch_lever_boards, "lever_boards"),
+            (fetch_ashby_boards, "ashby_boards"), (fetch_career_portals, "career_portals"),
+            (fetch_rss_jobs, "rss_feeds"), (fetch_api_jobs, "json_apis")]
+            for board in cfg.get(key, [])]
+        for task in tasks:
+            all_jobs.extend(task.result())
+    if not all_jobs:
+        raise RuntimeError("All sources empty")
     with open(RAW_OUTPUT_PATH, "w", encoding="utf-8") as f:
         json.dump(all_jobs, f, indent=2)
 

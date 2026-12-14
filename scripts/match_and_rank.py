@@ -1,142 +1,88 @@
-import hashlib
-import html
+﻿import html
 import json
-import os
 import re
 from datetime import datetime, timezone
+from pathlib import Path
+from urllib.parse import urlsplit
+
+import requests
 import yaml
+from bs4 import BeautifulSoup
 
-RAW_INPUT_PATH = "data/raw_jobs.json"
-OUTPUT_JSON_PATH = "docs/data/jobs.json"
-CONFIG_PATH = "config/profile.yaml"
+DFW = r"\b(dallas|dfw|fort worth|plano|frisco|irving|richardson|addison|westlake tx|southlake|mckinney|carrollton|lewisville)\b"
+ROLE = r"\b(manager|lead|director|head of)\b"
+AREA = r"\b(platform|infrastructure|cloud|devops|devsecops|site reliability|sre|shared services?|vulnerability management|ci/cd|developer productivity)\b"
+EXCLUDE = r"\b(product manager|marketing|sales|finance|policy|tax|program manager|education|payments|ranking|finhub|recruiting|account manager|analyst)\b"
+MONEY = r"\$\s*(\d{3},?\d{3}|\d{3}[kK])(?:\.00)?"
 
+def dollars(value):
+    return int(value.lower().replace('k','000').replace(',',''))
 
-def load_config():
-    with open(CONFIG_PATH, "r", encoding="utf-8") as f:
-        return yaml.safe_load(f)
-
-
-def clean_text(text):
-    unescaped = html.unescape(text or "")
-    no_tags = re.sub(r"<[^>]+>", " ", unescaped)
-    return re.sub(r"\s+", " ", no_tags).strip().lower()
-
-
-def contains_keyword(keyword, text):
-    kw = re.escape(keyword.lower().strip())
-    if not kw:
-        return False
-    pattern = r"(?<![a-z0-9_+.-])" + kw + r"(?![a-z0-9_+.-])"
-    return re.search(pattern, text, flags=re.IGNORECASE) is not None
-
-
-def job_fingerprint(job):
-    key = f"{job.get('title', '').lower().strip()}|{job.get('company', '').lower().strip()}|{job.get('url', '').lower().strip()}"
-    return hashlib.sha256(key.encode("utf-8")).hexdigest()[:12]
-
-
-def score_job(job, cfg):
-    title = clean_text(job.get("title"))
-    company = clean_text(job.get("company"))
-    location = clean_text(job.get("location"))
-    body = clean_text(job.get("summary"))
-    combined = f"{title} {company} {location} {body}"
-
-    for excl in cfg.get("exclude_title_keywords", []):
-        if contains_keyword(excl, title):
-            return 0, []
-
-    score = 0
-    matched_terms = []
-
-    # 1. Priority company boost (up to 25 pts)
-    for comp in cfg.get("priority_companies", []):
-        if contains_keyword(comp, company) or contains_keyword(comp, title):
-            score += 25
-            matched_terms.append(f"Target Co: {comp.title()}")
-            break
-
-    # 2. Role & management/lead alignment (up to 35 pts)
-    for role in cfg.get("target_roles", []):
-        if contains_keyword(role, title):
-            score += 35
-            matched_terms.append(f"Role: {role}")
-            break
+def match(job, cfg):
+    title = job['title'].lower()
+    loc = job['location'].lower()
+    if not re.search(ROLE,title) or not re.search(AREA,title) or re.search(EXCLUDE,title):
+        return
+    if re.search(DFW,loc):
+        region = 'Dallas area'
+    elif 'remote' in loc and re.search(r'\b(us|usa|united states|texas)\b',loc) and 'select locations' not in loc:
+        region = 'US remote'
     else:
-        if any(contains_keyword(k, title) for k in ["manager", "mgr", "lead", "director", "head", "principal", "vp"]):
-            score += 20
-            matched_terms.append("Leadership title")
+        return
+    url = urlsplit(job['url'])
+    if url.scheme != 'https' or not url.hostname:
+        return
+    body = html.unescape(BeautifulSoup(html.unescape(job['summary']), 'html.parser').get_text(' ',strip=True))
+    text = ' '.join(((job.get('pay') or '')+' '+body).split())
+    ranges = re.findall(MONEY+r'\s*(?:-|–|—|to)\s*'+MONEY,text)
+    if not ranges:
+        return
+    low, high = map(dollars,ranges[0])
+    if high < cfg['salary_target'] or low > high:
+        return
+    skills = [k for k in cfg['skills'] if re.search(r'\b'+re.escape(k)+r'\b',title+' '+text,re.I)]
+    if len(skills)<2:
+        return
+    return {**{k:job[k] for k in ['title','company','url','source','location','published_at']},
+            'region':region,'low':low,'high':high,'matched_keywords':skills,
+            'score':min(100,40+5*len(skills)+10*bool(re.search('devops|infrastructure|platform engineering|shared service|cloud',title)))}
 
-    # 3. Core cloud / DevOps / platform stack check (up to 20 pts)
-    must_hits = [k for k in cfg.get("must_have_any", []) if contains_keyword(k, combined)]
-    if must_hits:
-        score += min(20, len(must_hits) * 7)
-        matched_terms.extend(must_hits[:4])
-
-    # 4. Bonus keywords including AI, DevEx, FinOps (up to 15 pts)
-    bonus_hits = [k for k in cfg.get("bonus_keywords", []) if contains_keyword(k, combined)]
-    if bonus_hits:
-        score += min(15, len(bonus_hits) * 5)
-        matched_terms.extend([f"+{k}" for k in bonus_hits[:4]])
-
-    # 5. Preferred location / remote (up to 15 pts)
-    for loc in cfg.get("preferred_locations", []):
-        if contains_keyword(loc, location) or contains_keyword(loc, title):
-            score += 15
-            matched_terms.append(f"Loc: {loc}")
-            break
-
-    return min(100, score), matched_terms
-
+def irving(slug):
+    url = 'https://jobs.citi.com/job/irving/'+slug
+    response = requests.get(url, timeout=15)
+    response.raise_for_status()
+    soup = BeautifulSoup(response.content,'html.parser')
+    info = json.loads(soup.select_one('script[type="application/ld+json"]').string)
+    text = ' '.join(soup.stripped_strings)
+    if not re.search(r'Primary Location:\s*Irving',text):
+        return
+    close = re.search(r'Anticipated Posting Close Date: (\w+ \d+, \d{4})',text)
+    if close and datetime.strptime(close[1],'%b %d, %Y').date()<datetime.now(timezone.utc).date():
+        return
+    return dict(title=info['title'],company='Citi',url=url,source='Citi Careers',
+                location='Irving, TX',summary=text,published_at=info['datePosted'])
 
 def main():
-    if not os.path.exists(RAW_INPUT_PATH):
-        print("[WARN] No raw_jobs.json found; skipping.")
-        return
+    cfg = yaml.safe_load(Path('config/profile.yaml').read_text())
+    raw = json.loads(Path('data/raw_jobs.json').read_text())
+    slugs = set(cfg['citi_irving'])
+    for j in raw:
+        if j['url'].startswith('https://jobs.citi.com/job/irving/') and re.search(ROLE,j['title'],re.I):
+            slugs.add(j['url'].split('/irving/')[1])
+    for slug in sorted(slugs)[:25]:
+        try:
+            item = irving(slug)
+            if item:
+                raw.append(item)
+        except (requests.RequestException,ValueError,AttributeError,KeyError) as error:
+            print('Citi listing skipped:',slug,error)
+    unique = {m['url']:m for j in raw if (m:=match(j,cfg))}
+    jobs = sorted(unique.values(),key=lambda j:(j['low']>=cfg['salary_target'],j['score']),reverse=True)
+    payload = dict(updated_at=datetime.now(timezone.utc).isoformat(),total_raw_fetched=len(raw),
+                   total_matches=len(jobs),jobs=jobs)
+    Path('docs/data/jobs.json').write_text(json.dumps(payload,indent=2))
+    for j in jobs:
+        print(j['title'],j['low'],j['high'],j['matched_keywords'])
 
-    cfg = load_config()
-    with open(RAW_INPUT_PATH, "r", encoding="utf-8") as f:
-        raw_jobs = json.load(f)
-
-    seen = set()
-    ranked = []
-
-    for job in raw_jobs:
-        fp = job_fingerprint(job)
-        if fp in seen:
-            continue
-        seen.add(fp)
-
-        score, reasons = score_job(job, cfg)
-        if score >= cfg.get("min_score", 25):
-            ranked.append({
-                "id": fp,
-                "title": job.get("title"),
-                "company": job.get("company"),
-                "location": job.get("location"),
-                "source": job.get("source"),
-                "url": job.get("url"),
-                "published_at": job.get("published_at"),
-                "score": score,
-                "matched_keywords": reasons,
-            })
-
-    ranked.sort(key=lambda x: x["score"], reverse=True)
-    ranked = ranked[: cfg.get("max_jobs_published", 150)]
-
-    os.makedirs(os.path.dirname(OUTPUT_JSON_PATH), exist_ok=True)
-    payload = {
-        "updated_at": datetime.now(timezone.utc).isoformat(),
-        "total_raw_fetched": len(raw_jobs),
-        "total_matches": len(ranked),
-        "jobs": ranked,
-    }
-
-    with open(OUTPUT_JSON_PATH, "w", encoding="utf-8") as f:
-        json.dump(payload, f, indent=2)
-
-    print(f"[INFO] Evaluated {len(raw_jobs)} raw jobs -> published {len(ranked)} matches to {OUTPUT_JSON_PATH}")
-
-
-if __name__ == "__main__":
+if __name__=='__main__':
     main()

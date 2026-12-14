@@ -1,92 +1,7 @@
-target_roles:
-  - "platform engineering manager"
-  - "platform manager"
-  - "devops manager"
-  - "cloud engineering manager"
-  - "engineering manager"
-  - "platform lead"
-  - "senior manager"
-  - "sr. manager"
-  - "sr manager"
-  - "site reliability manager"
-  - "devsecops"
-  - "platform engineering lead"
-  - "software platform engineer"
-  - "cloud platform"
-  - "head of platform"
-
-priority_companies:
-  - "toyota"
-  - "toyota connected"
-  - "toyota north america"
-  - "toyota financial"
-  - "freddie mac"
-  - "citi"
-  - "citibank"
-  - "citigroup"
-  - "aws"
-
-exclude_title_keywords:
-  - "intern"
-  - "junior"
-  - "entry level"
-  - "recruiter"
-  - "sales"
-  - "universal banker"
-  - "general counsel"
-
-must_have_any:
-  - "aws"
-  - "terraform"
-  - "ci/cd"
-  - "gitlab"
-  - "kubernetes"
-  - "k8s"
-  - "openshift"
-  - "docker"
-  - "cloud"
-  - "devops"
-  - "platform"
-  - "devsecops"
-  - "sre"
-  - "infrastructure"
-  - "software"
-
-bonus_keywords:
-  - "ai"
-  - "copilot"
-  - "llm"
-  - "genai"
-  - "generative ai"
-  - "developer experience"
-  - "devex"
-  - "idp"
-  - "internal developer platform"
-  - "finops"
-  - "ecs"
-  - "ecr"
-  - "python"
-  - "node.js"
-  - "microservices"
-  - "api"
-
-preferred_locations:
-  - "remote"
-  - "worldwide"
-  - "us"
-  - "usa"
-  - "united states"
-  - "frisco"
-  - "plano"
-  - "irving"
-  - "dallas"
-  - "dfw"
-  - "fort worth"
-  - "addison"
-  - "richardson"
-  - "texas"
-
-# Direct ATS & Career Portal Sources
+salary_target: 200000
+skills: [AWS, ECS, ECR, Docker, Terraform, CloudFormation, Python, Java, Jenkins, GitLab, CI/CD, DevOps, cloud migration, vulnerability management, security, automation, disaster recovery, governance, mentoring, distributed systems, infrastructure, reliability, cloud, platform engineering, shared services]
+citi_irving:
+  - engineering-experience-and-infrastructure-ci-cd-director/287/103482437312
 greenhouse_boards:
   - name: "Toyota Connected North America"
     token: "toyotaconnected"
@@ -99,13 +14,61 @@ greenhouse_boards:
   - name: "Stripe"
     token: "stripe"
 
-lever_boards:
-  - name: "Netflix"
-    token: "netflix"
+  - name: "Coinbase"
+    token: "coinbase"
+  - name: "Affirm"
+    token: "affirm"
+  - name: "Reddit"
+    token: "reddit"
+  - name: "GitLab"
+    token: "gitlab"
+  - name: "Dropbox"
+    token: "dropbox"
+  - name: "Okta"
+    token: "okta"
+  - name: "Twilio"
+    token: "twilio"
+  - name: "Robinhood"
+    token: "robinhood"
+  - name: "Samsara"
+    token: "samsara"
+  - name: "Toast"
+    token: "toast"
+  - name: "SoFi"
+    token: "sofi"
+  - name: "Zscaler"
+    token: "zscaler"
+  - name: "DoorDash"
+    token: "doordashusa"
+  - name: "Elastic"
+    token: "elastic"
+  - name: "Grafana"
+    token: "grafanalabs"
+  - name: "Verkada"
+    token: "verkada"
+
+lever_boards: []
 
 ashby_boards:
   - name: "Ashby"
     token: "ashby"
+
+  - name: "Ramp"
+    token: "ramp"
+  - name: "Vanta"
+    token: "vanta"
+  - name: "OpenAI"
+    token: "openai"
+  - name: "Notion"
+    token: "notion"
+  - name: "Zapier"
+    token: "zapier"
+  - name: "Mercury"
+    token: "mercury"
+  - name: "Deel"
+    token: "deel"
+  - name: "Linear"
+    token: "linear"
 
 career_portals:
   - name: "Freddie Mac Careers"
@@ -143,5 +106,3 @@ json_apis:
   - name: "Arbeitnow"
     url: "https://www.arbeitnow.com/api/job-board-api"
 
-min_score: 25
-max_jobs_published: 150

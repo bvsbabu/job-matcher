@@ -1,6 +1,130 @@
 {
-  "updated_at": "2026-12-13T19:00:00Z",
-  "total_raw_fetched": 0,
-  "total_matches": 0,
-  "jobs": []
+  "updated_at": "2026-12-14T02:21:50.789672+00:00",
+  "total_raw_fetched": 8078,
+  "total_matches": 6,
+  "jobs": [
+    {
+      "title": "Sr. Manager, Platform and Detection Engineering",
+      "company": "Coinbase",
+      "url": "https://www.coinbase.com/careers/positions/8431808?gh_jid=8431808",
+      "source": "Greenhouse (Coinbase)",
+      "location": "Remote - USA",
+      "published_at": "2026-12-01T20:33:37-05:00",
+      "region": "US remote",
+      "low": 253895,
+      "high": 298700,
+      "matched_keywords": [
+        "Python",
+        "CI/CD",
+        "security",
+        "mentoring",
+        "infrastructure",
+        "cloud",
+        "platform engineering"
+      ],
+      "score": 75
+    },
+    {
+      "title": "Head of Platform & Infrastructure Engineering",
+      "company": "Ashby",
+      "url": "https://jobs.ashbyhq.com/Ashby/5d4863d7-e1d9-4f4e-aed4-79d558185ac9",
+      "source": "Ashby (Ashby)",
+      "location": "Remote - US Remote",
+      "published_at": "2026-11-06T18:31:51.791+00:00",
+      "region": "US remote",
+      "low": 340000,
+      "high": 400000,
+      "matched_keywords": [
+        "AWS",
+        "CI/CD",
+        "infrastructure",
+        "reliability",
+        "cloud"
+      ],
+      "score": 75
+    },
+    {
+      "title": "Engineering Experience & Infrastructure CI/CD - Director",
+      "company": "Citi",
+      "url": "https://jobs.citi.com/job/irving/engineering-experience-and-infrastructure-ci-cd-director/287/103482437312",
+      "source": "Citi Careers",
+      "location": "Irving, TX",
+      "published_at": "2026-11-18",
+      "region": "Dallas area",
+      "low": 170000,
+      "high": 300000,
+      "matched_keywords": [
+        "AWS",
+        "Terraform",
+        "Python",
+        "Java",
+        "Jenkins",
+        "GitLab",
+        "CI/CD",
+        "DevOps",
+        "automation",
+        "infrastructure",
+        "reliability",
+        "cloud",
+        "platform engineering"
+      ],
+      "score": 100
+    },
+    {
+      "title": "Senior Manager, Software Engineering, Infrastructure",
+      "company": "Samsara",
+      "url": "https://www.samsara.com/company/careers/roles/8148638?gh_jid=8148638",
+      "source": "Greenhouse (Samsara)",
+      "location": "Remote - US",
+      "published_at": "2026-12-02T10:47:46-05:00",
+      "region": "US remote",
+      "low": 162400,
+      "high": 290000,
+      "matched_keywords": [
+        "security",
+        "automation",
+        "distributed systems",
+        "infrastructure",
+        "reliability",
+        "cloud"
+      ],
+      "score": 80
+    },
+    {
+      "title": "Engineering Manager - Grafana Infrastructure | USA | Remote",
+      "company": "Grafana",
+      "url": "https://job-boards.greenhouse.io/grafanalabs/jobs/6267134004",
+      "source": "Greenhouse (Grafana)",
+      "location": "United States (Remote)",
+      "published_at": "2026-11-25T04:52:45-05:00",
+      "region": "US remote",
+      "low": 189374,
+      "high": 227249,
+      "matched_keywords": [
+        "AWS",
+        "security",
+        "infrastructure",
+        "reliability",
+        "cloud",
+        "platform engineering"
+      ],
+      "score": 80
+    },
+    {
+      "title": "Senior Manager, Software Engineering - AI Developer Productivity (Dev Agents and SRE AI)",
+      "company": "Samsara",
+      "url": "https://www.samsara.com/company/careers/roles/8374911?gh_jid=8374911",
+      "source": "Greenhouse (Samsara)",
+      "location": "Remote - US",
+      "published_at": "2026-12-02T10:47:46-05:00",
+      "region": "US remote",
+      "low": 162400,
+      "high": 290000,
+      "matched_keywords": [
+        "infrastructure",
+        "cloud"
+      ],
+      "score": 50
+    }
+  ]
 }

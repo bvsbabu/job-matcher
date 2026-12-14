@@ -1,16 +1,12 @@
-# Platform Engineering & DevOps Manager — Job Matcher
+# Leadership job matcher
 
-Automated job discovery, profile scoring, and public GitHub Pages feed tailored for **Platform Engineering & DevOps Manager** roles across **Toyota**, **Freddie Mac**, **Citi**, and **Remote / DFW** engineering organizations.
+The main branch runs every six hours and on manual dispatch. The portfolio reads docs/data/jobs.json from main. Edit config/profile.yaml to adjust keywords, salary or sources. The raw feed stays local.
 
-## Important: Clean Repo Structure (No Nested `.git`)
-Extract the contents of `job-matcher-v2.zip` directly into the **root** of your `job-matcher` repository (do **not** leave a nested `job-matcher/.git` folder inside the workspace, so Git never re-creates a `160000` submodule pointer).
+Run from the repository root with Python 3.13
 
-```bash
-git checkout initial
-# Extract job-matcher-v2.zip files into the repository root
-git add .
-git commit -m "feat: add Toyota, Freddie Mac, Citi, and ATS board fetchers"
-git push origin initial
-```
+    python -m pip install pyyaml feedparser requests beautifulsoup4
+    python scripts/fetch_jobs.py
+    python scripts/match_and_rank.py
+    python -m http.server --directory docs
 
-Then open **Actions -> Sync and Rank Jobs** and click **Run workflow** to populate `docs/data/jobs.json`.
+The matcher requires a leadership title, a relevant domain, DFW or explicit US remote location, two skill matches and a published salary range reaching the target. It uses the first detected dollar range, which may be location dependent. Verify pay, eligibility and deadlines with the employer. Citi detail pages are checked from Irving search results and curated URLs. Coverage depends on employer feeds and is incomplete. Scores sort by keyword overlap and role terms, not probability of hire.
